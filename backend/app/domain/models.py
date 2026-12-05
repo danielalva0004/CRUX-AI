@@ -23,6 +23,8 @@ class Finding(BaseModel):
     acceptance: str
     certainty: Literal['observed','inferred','proposed']
     evidence: str
+    recommendation: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
 
 class Report(BaseModel):
     summary: str
@@ -32,9 +34,24 @@ class Report(BaseModel):
 class Draft(BaseModel):
     prompt: str = Field(min_length=20)
 
+class PromptExplanation(BaseModel):
+    purpose: str = Field(min_length=1, max_length=500)
+    approach: str = Field(min_length=1, max_length=500)
+    output: str = Field(min_length=1, max_length=500)
+
+class PromptDraft(Draft):
+    title: str = Field(min_length=1, max_length=120)
+    explanation: PromptExplanation
+    requirements: list[str]
+    missing: list[str] = Field(max_length=8)
+    recommendations: list[Finding] = Field(max_length=5)
+
 class Audit(BaseModel):
     omissions: list[str]
     warnings: list[str]
+
+class FinalAudit(Audit):
+    violations: list[str]
 
 class Decision(BaseModel):
     decision: Literal['approved','rejected','pending']
